@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  content   String
+  images    String[]
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Config {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FoodPasswordHistory {
+  id          String   @id @default(cuid())
+  date        DateTime @default(now())
+  password    String
+  description String?
+  createdAt   DateTime @default(now())
+}
+
+model Prize {
+  id           String        @id @default(cuid())
+  seq          String        @default("")
+  title        String
+  restaurant   Restaurant?   @relation("RestaurantPrize", fields: [restaurantId], references: [id])
+  restaurantId String?
+  winners      PrizeWinner[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model PrizeWinner {
+  id        String   @id @default(cuid())
+  date      DateTime @default(now())
+  name      String
+  prizeSeq  String
+  prizeId   String?
+  prize     Prize?   @relation(fields: [prizeId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model HomeService {
+  id           String   @id @default(cuid())
+  title        String
+  href         String
+  icon         String
+  description  String
+  color        String
+  order        Int      @default(0)
+  enabled      Boolean  @default(true)
+  isComingSoon Boolean  @default(false)
+  isExternal   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([order])
+}
+
+model Parttime {
+  id           String   @id @default(cuid())
+  type         String
+  salary       String
+  location     String
+  name         String
+  description  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  contact      String
+  requirements String?
+  worktime     String
+}
+
+model Restaurant {
+  id                  String         @id @default(cuid())
+  name                String
+  address             String
+  phone               String?
+  description         String
+  type                RestaurantType
+  cover               String
+  tags                String[]
+  preview             String[]
+  openTime            String
+  rating              Float
+  latitude            Float
+  longitude           Float
+  orderQrCode         String?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  locationDescription String         @default("")
+  blackCardAccepted   Boolean        @default(false)
+  menuImages          String[]
+  menuText            String         @default("")
+  orderLink           String?
+  qq                  String?
+  wechat              String?
+  prizeRelations      Prize[]        @relation("RestaurantPrize")
+}
+
+model User {
+  id                    String    @id @default(cuid())
+  user                  String    @unique
+  password              String
+  role                  Role      @default(USER)
+  name                  String
+  avatar                String
+  phone                 String
+  studentId             String    @unique
+  major                 String
+  grade                 Int
+  isBlackCard           Boolean   @default(false)
+  blackCardExpireAt     DateTime?
+  blackCardActivatedAt  DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  auditLogs             AuditLog[]
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  action      String
+  targetId    String?
+  targetName  String?
+  details     String?
+  operatorId  String
+  operator    User     @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([operatorId])
+  @@index([targetId])
+  @@index([createdAt])
+}
+
+enum RestaurantType {
+  campusfood
+  mainfood
+  drinks
+  nightmarket
+  fruit
+  dessert
+  snacks
+  life
+  entertainment
+}
+
+enum Role {
+  USER
+  HELPER
+  ADMIN
+}
